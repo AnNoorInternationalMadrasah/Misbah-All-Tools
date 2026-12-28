@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#02060b">
+<title>MISBAH HACKING CONSOLE — MEGA EDITION</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --g: #39ff9c;
+    --c: #36d9ff;
+    --r: #ff2a55;
+    --y: #ffd966;
+    --bg: #02060b;
+    --panel: rgba(8, 18, 29, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 15% 5%, #0c2735 0%, transparent 35%),
+                radial-gradient(circle at 85% 90%, #1c0814 0%, transparent 38%),
+                var(--bg);
+    color: #eaf7ff;
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  #matrixBg {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 0; opacity: 0.14; pointer-events: none;
+  }
+  .glass {
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(54, 217, 255, 0.18);
+  }
+  .glow-g { box-shadow: 0 0 22px rgba(57, 255, 156, 0.18); }
+  .glow-r { box-shadow: 0 0 24px rgba(255, 42, 85, 0.28); }
+  .shine-text {
+    background: linear-gradient(90deg, var(--g), var(--c), var(--g));
+    background-size: 200% auto;
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: shine 4s linear infinite;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--g); box-shadow: 0 0 10px var(--g);
+    animation: pulse 1.3s infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.25; transform: scale(0.8); } }
+  .tab-btn.active {
+    background: linear-gradient(90deg, rgba(57,255,156,0.22), rgba(54,217,255,0.22));
+    border-color: var(--g);
+    color: #fff;
+  }
+  .card-mod {
+    position: relative; overflow: hidden;
+    background: linear-gradient(155deg, rgba(14, 31, 44, 0.94), rgba(6, 13, 21, 0.96));
+    border: 1px solid #183a4d;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .card-mod:hover {
+    transform: translateY(-3px);
+    border-color: var(--g);
+    box-shadow: 0 0 20px rgba(57, 255, 156, 0.2);
+  }
+  .card-mod::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(57,255,156,0.08) 50%, transparent 70%);
+    transform: translateX(-120%); transition: transform .55s ease;
+  }
+  .card-mod:hover::after { transform: translateX(120%); }
+
+  /* Fullscreen Cinematic Alert */
+  .fullscreen {
+    display: none; position: fixed; inset: 0; z-index: 50;
+    overflow: hidden; background: #030710; flex-direction: column;
+  }
+  .fullscreen.active { display: flex; }
+  .fullscreen.running { animation: alarmflash .72s steps(2,end) infinite; }
+  .fullscreen.shake { animation: alarmflash .55s steps(2,end) infinite, microshake .26s linear infinite; }
+  @keyframes alarmflash {
+    0%, 100% { background-color: #26000a; }
+    50% { background-color: #001638; }
+  }
+  @keyframes microshake {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(-1.5px, 1.5px); }
+    50% { transform: translate(1.5px, -1.5px); }
+    75% { transform: translate(1.5px, 1.5px); }
+    100% { transform: translate(0,0); }
+  }
+  .fullscreen::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(32,160,255,0.09) 4px 5px);
+    animation: scanlines .14s linear infinite;
+  }
+  @keyframes scanlines { to { transform: translateY(5px); } }
+  .fullscreen::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    box-shadow: inset 0 0 110px rgba(255,0,51,0.38);
+  }
+  .fs-layer { position: relative; z-index: 2; }
+  .fscenter.show {
+    display: block;
+    animation: glowpop .75s ease-in-out infinite alternate;
+  }
+  @keyframes glowpop {
+    from { transform: scale(.98); box-shadow: 0 0 18px rgba(0,255,136,0.35); }
+    to { transform: scale(1.02); box-shadow: 0 0 42px rgba(0,255,136,0.75); }
+  }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #030910; }
+  ::-webkit-scrollbar-thumb { background: #1c4c63; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--g); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Matrix Background Canvas -->
+<canvas id="matrixBg"></canvas>
+
+<!-- Top Sticky Header -->
+<header class="sticky top-0 z-20 glass border-b border-cyan-900/60 px-3 sm:px-6 py-3">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+    <div class="text-center md:text-left">
+      <div class="mono text-[10px] tracking-[0.35em] text-[#39ff9c] font-bold">MISBAH • CYBER COMMAND v3.0 MEGA</div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold shine-text tracking-wide">HACKING CONSOLE</h1>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-600/60 bg-amber-950/50 text-amber-200 text-[11px] font-bold mono">
+        <span class="pulse-dot"></span> SYSTEM LIVE
+      </span>
+      <button id="soundToggle" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-cyan-700/60 text-xs font-bold mono transition">🔊 SOUND ON</button>
+      <button id="fxToggle" class="px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-600/60 text-rose-200 text-xs font-bold mono transition">⚡ FX: EXTREME</button>
+    </div>
+  </div>
+</header>
+
+<!-- Main Container -->
+<main class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-16 space-y-5">
+
+  <!-- Global Live Stats HUD -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+    <div class="glass rounded-xl p-3 text-center">
+      <div class="mono text-[9px] text-slate-400 tracking-widest">TOTAL MODULES</div>
+      <div id="hudTotalMods" class="mono text-base font-extrabold text-[#39ff9c] mt-0.5">60 ACTIVE</div>
+    </div>
+    <div class="glass rounded-xl p-3 text-center">
+      <div class="mono text-[9px] text-slate-400 tracking-widest">SIMULATED NODES</div>
+      <div id="hudNodes" class="mono text-base font-extrabold text-[#36d9ff] mt-0.5">148</div>
+    </div>
+    <div class="glass rounded-xl p-3 text-center">
+      <div class="mono text-[9px] text-slate-400 tracking-widest">THREAT LEVEL</div>
+      <div id="hudThreat" class="mono text-base font-extrabold text-rose-400 mt-0.5">HIGH </div>
+    </div>
+    <div class="glass rounded-xl p-3 text-center">
+      <div class="mono text-[9px] text-slate-400 tracking-widest">CPU LOAD</div>
+      <div id="hudCpu" class="mono text-base font-extrabold text-amber-300 mt-0.5">42%</div>
+    </div>
+    <div class="glass rounded-xl p-3 text-center">
+      <div class="mono text-[9px] text-slate-400 tracking-widest">NETWORK</div>
+      <div class="mono text-base font-extrabold text-[#39ff9c] mt-0.5">OFFLINE</div>
+    </div>
+    <div class="glass rounded-xl p-3 text-center">
+      <div class="mono text-[9px] text-slate-400 tracking-widest">SYSTEM CLOCK</div>
+      <div id="hudClock" class="mono text-base font-extrabold text-cyan-300 mt-0.5">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="flex flex-wrap gap-2">
+    <button data-tab="modules" class="tab-btn active px-4 py-2.5 rounded-xl border border-cyan-800/70 glass text-xs sm:text-sm font-bold mono transition">📦 ৬০টি মডিউল (MODULES)</button>
+    <button data-tab="terminal" class="tab-btn px-4 py-2.5 rounded-xl border border-cyan-800/70 glass text-xs sm:text-sm font-bold mono transition">💻 লাইভ টার্মিনাল</button>
+    <button data-tab="radar" class="tab-btn px-4 py-2.5 rounded-xl border border-cyan-800/70 glass text-xs sm:text-sm font-bold mono transition">🛰️ গ্লোবাল থ্রেট ম্যাপ</button>
+    <button data-tab="logs" class="tab-btn px-4 py-2.5 rounded-xl border border-cyan-800/70 glass text-xs sm:text-sm font-bold mono transition">📜 সিস্টেম লগ ও রিপোর্ট</button>
+  </nav>
+
+  <!-- TAB 1: MODULES GRID & WORKSPACE -->
+  <section id="tab-modules" class="space-y-5">
+    <!-- Filter & Search Bar -->
+    <div class="glass rounded-xl p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-1.5" id="catFilters">
+        <button data-cat="ALL" class="cat-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-[#39ff9c] text-[#39ff9c] text-xs font-bold mono">ALL</button>
+        <button data-cat="DEVICE" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold mono">DEVICE</button>
+        <button data-cat="NETWORK" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold mono">NETWORK</button>
+        <button data-cat="FINANCE" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold mono">FINANCE</button>
+        <button data-cat="SYSTEM" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold mono">SYSTEM</button>
+        <button data-cat="SPACE" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold mono">SPACE & AI</button>
+      </div>
+      <input id="searchBox" type="search" placeholder="মডিউল খুঁজুন (যেমন: Wi-Fi, Camera, AI)..."
+        class="w-full md:w-64 px-3.5 py-2 rounded-lg bg-slate-950 border border-cyan-800/70 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#39ff9c]">
+    </div>
+
+    <!-- 30 Modules Grid -->
+    <div id="modulesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+
+    <!-- Active Control Panel -->
+    <div class="glass rounded-2xl p-4 sm:p-6 glow-g space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyan-900/60 pb-3">
+        <div>
+          <h2 id="panelTitle" class="text-xl sm:text-2xl font-extrabold text-[#39ff9c]">📱 Phone Scan</h2>
+          <p id="panelDesc" class="text-xs sm:text-sm text-slate-400 mt-0.5">ফোন সিকিউরিটি স্ক্যানের অ্যানিমেশন।</p>
+        </div>
+        <span id="panelCat" class="self-start sm:self-center px-3 py-1 rounded-full bg-cyan-950 border border-cyan-700 text-cyan-300 text-[10px] font-bold mono">DEVICE • </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="space-y-3">
+          <div>
+            <label id="inputLabel" for="targetInput" class="block text-xs font-bold text-cyan-200 mb-1.5">ইনপুট</label>
+            <input id="targetInput" maxlength="50" placeholder="নাম লিখুন"
+              class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-cyan-800 text-white text-sm focus:outline-none focus:border-[#39ff9c]">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="runPanelBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#39ff9c] to-[#36d9ff] text-slate-950 font-extrabold text-xs sm:text-sm hover:brightness-110 transition">▶ START PANEL </button>
+            <button id="launchFsBtn" class="px-5 py-2.5 rounded-xl bg-rose-950 border border-rose-500 text-rose-200 font-extrabold text-xs sm:text-sm hover:bg-rose-900 transition">⚠ FULLSCREEN ALERT</button>
+            <button id="clearPanelBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm hover:bg-slate-700 transition">CLEAR</button>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-950 border border-cyan-900 overflow-hidden">
+            <div id="panelBar" class="h-full w-0 bg-gradient-to-r from-[#39ff9c] via-[#36d9ff] to-[#39ff9c] transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="mono text-[10px] text-slate-400 mb-1.5">PANEL CONSOLE OUTPUT</div>
+          <div id="panelConsole" class="mono text-xs leading-relaxed text-[#39ff9c] bg-slate-950 border border-cyan-900/80 rounded-xl p-3.5 h-36 overflow-y-auto whitespace-pre-wrap">[SYSTEM] অপেক্ষমাণ...
+[INFO] উপরের যেকোনো একটি মডিউল নির্বাচন করুন।</div>
+        </div>
+      </div>
+
+      <div id="panelResult" class="hidden rounded-xl p-4 border border-amber-500/70 bg-amber-950/40 text-amber-100 text-sm leading-relaxed"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: INTERACTIVE TERMINAL -->
+  <section id="tab-terminal" class="hidden space-y-4">
+    <div class="glass rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold text-[#36d9ff] mono">MISBAH@CYBER-CORE:~$ INTERACTIVE TERMINAL</h2>
+          <p class="text-xs text-slate-400">কমান্ড লিখুন: <code class="text-[#39ff9c]">help</code>, <code class="text-[#39ff9c]">scan</code>, <code class="text-[#39ff9c]">status</code>, <code class="text-[#39ff9c]">matrix</code>, <code class="text-[#39ff9c]">alert</code>, <code class="text-[#39ff9c]">clear</code></p>
+        </div>
+        <button id="termClearBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold mono">CLEAR SCREEN</button>
+      </div>
+      <div id="termOutput" class="mono text-xs sm:text-sm leading-relaxed bg-[#02070d] border border-cyan-800/70 rounded-xl p-4 h-80 overflow-y-auto text-[#6ce3ff] whitespace-pre-wrap">[BOOT] MISBAH INTERACTIVE TERMINAL v3.0 READY
+[SAFE] OFFLINE SANDBOX MODE — NO REAL COMMANDS EXECUTED
+Type "help" to view available commands.
+</div>
+      <form id="termForm" class="flex gap-2">
+        <input id="termInput" autocomplete="off" placeholder="কমান্ড লিখুন (যেমন: help)..."
+          class="mono flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-cyan-700 text-[#39ff9c] text-sm focus:outline-none focus:border-[#39ff9c]">
+        <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#39ff9c] to-[#36d9ff] text-slate-950 font-extrabold text-xs sm:text-sm mono">EXECUTE</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- TAB 3: GLOBAL THREAT MAP & RADAR -->
+  <section id="tab-radar" class="hidden space-y-4">
+    <div class="glass rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold text-rose-400 mono">GLOBAL VISUAL THREAT RADAR (FICTIONAL)</h2>
+          <p class="text-xs text-slate-400">সাইবার সিগন্যাল ও প্যাকেট রাউটিং অ্যানিমেশন</p>
+        </div>
+        <button id="radarPingBtn" class="px-4 py-2 rounded-xl bg-rose-950 border border-rose-500 text-rose-200 text-xs font-bold mono">⚡ SEND PING BURST</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-cyan-900 bg-[#020811] relative">
+        <canvas id="radarCanvas" class="w-full h-72 sm:h-96 block"></canvas>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mono">
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-cyan-900"><div class="text-[10px] text-slate-400">ACTIVE PINGS</div><div id="radPings" class="text-lg font-extrabold text-[#39ff9c]">24</div></div>
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-cyan-900"><div class="text-[10px] text-slate-400">BLOCKED </div><div id="radBlocked" class="text-lg font-extrabold text-rose-400">1,092</div></div>
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-cyan-900"><div class="text-[10px] text-slate-400">LATENCY</div><div id="radLat" class="text-lg font-extrabold text-cyan-300">14 ms</div></div>
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-cyan-900"><div class="text-[10px] text-slate-400">ENCRYPTION</div><div class="text-lg font-extrabold text-amber-300">AES-MOCK</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SYSTEM LOGS & REPORT -->
+  <section id="tab-logs" class="hidden space-y-4">
+    <div class="glass rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold text-[#39ff9c] mono">SESSION ACTIVITY LOGS</h2>
+          <p class="text-xs text-slate-400">আপনি এই সেশনে যেসব মডিউল চালিয়েছেন তার তালিকা</p>
+        </div>
+        <button id="exportLogBtn" class="px-4 py-2 rounded-xl bg-slate-800 border border-cyan-700 text-cyan-200 text-xs font-bold mono">📋 COPY LOGS</button>
+      </div>
+      <div id="logList" class="space-y-2 max-h-96 overflow-y-auto mono text-xs">
+        <div class="p-3 rounded-lg bg-slate-950/80 border border-cyan-900/70 text-slate-300">[INIT] সিস্টেম চালু হয়েছে — কোনো বাস্তব নেটওয়ার্ক সংযোগ নেই।</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="relative z-10 text-center text-[11px] text-slate-500 mono py-6 border-t border-cyan-950/60">
+  MISBAH HACKING CONSOLE MEGA EDITION · 100% OFFLINE VISUAL SIMULATION
+</footer>
+
+<!-- FULLSCREEN CINEMATIC OVERLAY -->
+<div id="fullScreen" class="fullscreen p-3 sm:p-5 text-cyan-200" role="dialog" aria-modal="true">
+  <div class="fs-layer flex items-center justify-between gap-2 border-b border-cyan-500/60 pb-2.5">
+    <div id="fsTitle" class="mono text-sm sm:text-base font-extrabold text-cyan-300 tracking-wider">MISBAH // CYBER SIMULATION</div>
+    <span class="mono text-[10px] px-2.5 py-1 rounded-full border border-amber-500/70 bg-amber-950/70 text-amber-200 font-bold">FICTIONAL </span>
+  </div>
+
+  <div id="fsAlert" class="fs-layer my-2.5 p-2.5 rounded-lg border border-rose-500 bg-rose-950/80 text-rose-200 mono text-xs sm:text-sm font-extrabold">
+    ⚠ SIMULATED SECURITY ALERT — NO REAL ACCESS
+  </div>
+
+  <div class="fs-layer grid grid-cols-3 gap-2 mb-2.5 mono text-center">
+    <div class="bg-slate-950/85 border border-cyan-800 rounded-lg py-1.5">
+      <div class="text-[9px] text-cyan-400">CPU LOAD</div>
+      <div id="fsCpu" class="text-sm font-extrabold text-[#39ff9c]">0%</div>
+    </div>
+    <div class="bg-slate-950/85 border border-cyan-800 rounded-lg py-1.5">
+      <div class="text-[9px] text-cyan-400">PACKETS / S</div>
+      <div id="fsPkt" class="text-sm font-extrabold text-[#39ff9c]">0</div>
+    </div>
+    <div class="bg-slate-950/85 border border-cyan-800 rounded-lg py-1.5">
+      <div class="text-[9px] text-cyan-400">LAYER</div>
+      <div id="fsLayer" class="text-sm font-extrabold text-amber-300">01 / 06</div>
+    </div>
+  </div>
+
+  <div id="fsCenter" class="fs-layer fscenter hidden text-center my-2 py-4 rounded-xl border-2 border-[#39ff9c] bg-emerald-950/90 text-[#39ff9c] mono font-black text-2xl sm:text-4xl tracking-[0.2em]">
+    ACCESS GRANTED
+  </div>
+
+  <div id="fsTerminal" class="fs-layer flex-1 overflow-y-auto bg-[#000914]/92 border border-cyan-600/70 rounded-xl p-3 mono text-[11px] sm:text-xs leading-relaxed text-cyan-300 whitespace-pre-wrap"></div>
+
+  <div class="fs-layer my-2.5 h-2.5 bg-slate-950 border border-cyan-700 rounded-full overflow-hidden">
+    <div id="fsBar" class="h-full w-0 bg-gradient-to-r from-cyan-500 via-sky-300 to-[#39ff9c]"></div>
+  </div>
+
+  <div class="fs-layer flex flex-wrap items-center justify-between gap-2 mono text-xs">
+    <span id="fsStatus" class="text-cyan-200 font-bold">INITIALIZING...</span>
+    <div class="flex gap-2">
+      <button id="pauseFsBtn" class="px-3.5 py-2 rounded-lg bg-slate-800 border border-cyan-600 text-cyan-100 font-bold">⏸ PAUSE</button>
+      <button id="exitFsBtn" class="px-3.5 py-2 rounded-lg bg-rose-950 border border-rose-500 text-rose-200 font-bold">✕ EXIT (ESC)</button>
+    </div>
+  </div>
+
+  <div id="fsResult" class="fs-layer hidden mt-2.5 p-3 rounded-xl border border-[#39ff9c] bg-emerald-950/90 text-emerald-100 text-center text-xs sm:text-sm font-bold">
+    ⚠ এটি শুধুমাত্র একটি । কোনো বাস্তব হ্যাকিং বা অ্যাক্সেস করা হয়নি।
+  </div>
+</div>
+
+<!-- Toast Message Box -->
+<div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-950 border border-[#39ff9c] text-[#39ff9c] mono text-xs font-bold shadow-lg"></div>
+
+<script>
+// ================= 30 SIMULATION MODULES =================
+const MODULES = [
+  ['📱','Phone Scan','DEVICE','ফোন সিকিউরিটি স্ক্যানের অ্যানিমেশন।','ডিভাইসের নাম','Phone','HOT'],
+  ['📞','Number ','DEVICE','একটি নম্বরকে ঘিরে সাইবার স্ক্যান।','নম্বর','01XXXXXXXXX','HOT'],
+  ['🏦','Cyber Lock','FINANCE','ভল্ট সিস্টেমের ।','ভল্টের নাম','Main Vault','PRO'],
+  ['📶','Wi-Fi Scan','NETWORK','নেটওয়ার্ক সিগন্যাল ও নিরাপত্তা পরীক্ষার ।','নেটওয়ার্কের নাম','WiFi','HOT'],
+  ['🌐','IP Tracker','NETWORK','IP-র জন্য লোকাল রিপোর্ট।','IP','192.0.2.10','PRO'],
+  ['🔐','Password Lab','SYSTEM','পাসওয়ার্ড শক্তিমাত্রা বোঝার আসল পাসওয়ার্ড দেবেন না।','লেবেল','SamplePass','LAB'],
+  ['🛡️','Firewall Bypass','NETWORK','ফায়ারওয়াল নীতিমালা যাচাইয়ের অ্যানিমেটেড ।','সিস্টেমের নাম','Firewall','HOT'],
+  ['💳','Money Vault','FINANCE','গোপন ভল্টের।','রেফারেন্স','VAULT-001','PRO'],
+  ['💰','Wallet Breaker','FINANCE','গোপন ভল্টের।','রেফারেন্স','VAULT-002','PRO'],
+  ['🗄️','Database Access','SYSTEM','ডাটাবেস অনুমতি যাচাইয়ের ।','ডাটাবেস','DB','PRO'],
+  ['💻','Hacker Terminal','SYSTEM','টার্মিনাল-স্টাইল অ্যানিমেশন।','সেশন নাম','MISBAH_01','PRO'],
+  ['🖥️','Server Monitor','SYSTEM','সার্ভার স্ট্যাটাস মনিটর।','সার্ভারের নাম','Node-Alpha','PRO'],
+  ['🔍','Network Scanner','NETWORK','লোকাল অ্যানিমেটেড নেটওয়ার্ক স্ক্যান।','স্ক্যান প্রোফাইল','LAN','PRO'],
+  ['🔒','Encryption Lab','SYSTEM','টেক্সট এনকোড/ডিকোড ধারণার ।','সাধারণ টেক্সট','HELLO MISBAH','LAB'],
+  ['🛰️','Satellite Link','SPACE','স্যাটেলাইট অরবিট লিংক ভিজ্যুয়ালাইজেশন।','নোড','SAT-07','NEW'],
+  ['🧬','Bio-Auth Scan','DEVICE','ফিউচারিস্টিক বায়োমেট্রিক অথেনটিকেশন অ্যানিমেশন।','ইউজার লেবেল','USER','NEW'],
+  ['🤖','AI Neural Core','SPACE','কৃত্রিম বুদ্ধিমত্তার সিকিউরিটি চেক।','মডেল নাম','AI-CORE-V9','NEW'],
+  ['☁️','Cloud Vault','SYSTEM','ক্লাউড স্টোরেজ নিরাপত্তা ।','ভল্ট নাম','Cloud-','PRO'],
+  ['📡','Radar Sweep','SPACE','রেডিও ফ্রিকোয়েন্সি ও রাডার সুইপ অ্যানিমেশন।','সেক্টর নাম','Sector-9','PRO'],
+  ['⚡','Power Grid','SYSTEM','পাওয়ার গ্রিড কন্ট্রোল প্যানেল।','গ্রিড আইডি','GRID-BD-01','HOT'],
+  ['🚀','Rocket Telemetry','SPACE','রকেট টেলিমেট্রি ডেটা স্ট্রিম।','মিশন নাম','ORBIT-X','NEW'],
+  ['📸','Camera Matrix','DEVICE','সিসিটিভি ফিড স্ট্যাটাস ভিজ্যুয়ালাইজার।','ক্যাম আইডি','CAM-04','PRO'],
+  ['🎧','Audio Decrypt','DEVICE','অডিও সিগন্যাল ওয়েভ ডিকোডিং অ্যানিমেশন।','চ্যানেল নাম','CH-77','LAB'],
+  ['🌍','DNS Resolver','NETWORK','ডোমেইন নেম সিস্টেম লুকআপ।','ডোমেইন নাম','example.test','PRO'],
+  ['🧾','Crypto Ledger','FINANCE','ব্লকচেইন লেজার।','ওয়ালেট আইডি','0x...99','NEW'],
+  ['💎','ATM Guard','FINANCE','এটিএম নিরাপত্তা অ্যালার্ট ।','টার্মিনাল আইডি','ATM-002','PRO'],
+  ['🧲','Packet Sniffer','NETWORK','লোকাল প্যাকেট অ্যানালাইসিস অ্যানিমেশন।','ইন্টারফেস','eth0-','PRO'],
+  ['🧠','Quantum Key','SPACE','কোয়ান্টাম এনক্রিপশন কি জেনারেটর ।','কি লেবেল','QKEY-256','NEW'],
+  ['📂','File Vault','SYSTEM','সুরক্ষিত ফাইল ইনডেক্সিং ।','ফোল্ডার নাম','Docs','PRO'],
+  ['🚨','Red Alert Core','SYSTEM','সর্বোচ্চ লেভেলের অ্যালার্ট টেস্ট।','প্রোটোকল','OMEGA-','HOT']
+];
+
+const $ = id => document.getElementById(id);
+let selected = 0, currentCat = 'ALL', soundOn = true, extremeFx = true;
+let audioCtx = null, panelTimer = null, fsTimer = null, fsLineTimer = null;
+let fsPaused = false, fsStart = 0, fsPausedAt = 0, fsLine = 0;
+
+// Toast Helper
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 2400);
+}
+
+// Log Helper
+function addLog(msg) {
+  const time = new Date().toTimeString().slice(0, 8);
+  const el = document.createElement('div');
+  el.className = 'p-2.5 rounded-lg bg-slate-950/80 border border-cyan-900/70 text-cyan-200';
+  el.textContent = `[${time}] ${msg}`;
+  $('logList').prepend(el);
+}
+
+// ================= MATRIX RAIN CANVAS =================
+(function initMatrix() {
+  const c = $('matrixBg'), ctx = c.getContext('2d');
+  const chars = '01MISBAHCYBERMEGA7F9A2X#$%&*';
+  let w, h, cols, drops;
+  function resize() {
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+    cols = Math.floor(w / 18);
+    drops = Array(cols).fill(1);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  setInterval(() => {
+    ctx.fillStyle = 'rgba(2, 6, 11, 0.08)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#39ff9c';
+    ctx.font = '14px monospace';
+    for (let i = 0; i < drops.length; i++) {
+      const ch = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(ch, i * 18, drops[i] * 18);
+      if (drops[i] * 18 > h && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }, 60);
+})();
+
+// ================= AUDIO ENGINE =================
+function ensureAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!audioCtx && AC) audioCtx = new AC();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function tone(f, d, type = 'sawtooth', v = 0.035, delay = 0, slide = 0) {
+  if (!soundOn) return;
+  ensureAudio(); if (!audioCtx) return;
+  const t = audioCtx.currentTime + delay;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(25, f + slide), t + d);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(v, t + 0.025);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + d + 0.03);
+}
+function playModSound(idx) {
+  const base = 70 + (idx % 10) * 18;
+  tone(base, 0.7, 'sawtooth', 0.045, 0, -25);
+  tone(base * 6, 0.14, 'square', 0.025, 0.2, -300);
+  tone(base * 3, 0.35, 'triangle', 0.03, 0.45, 120);
+}
+
+// ================= LIVE HUD CLOCK & STATS =================
+setInterval(() => {
+  $('hudClock').textContent = new Date().toTimeString().slice(0, 8);
+  $('hudCpu').textContent = Math.floor(28 + Math.random() * 58) + '%';
+  $('hudNodes').textContent = Math.floor(140 + Math.random() * 25);
+}, 1000);
+
+// ================= TABS =================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const target = btn.dataset.tab;
+    ['modules','terminal','radar','logs'].forEach(t => {
+      $('tab-' + t).classList.toggle('hidden', t !== target);
+    });
+    if (target === 'radar') resizeRadar();
+  };
+});
+
+// ================= RENDER 30 MODULES =================
+function renderModules() {
+  const q = $('searchBox').value.trim().toLowerCase();
+  const grid = $('modulesGrid');
+  grid.innerHTML = '';
+  let count = 0;
+  MODULES.forEach((m, i) => {
+    if (currentCat !== 'ALL' && m[2] !== currentCat) return;
+    if (q && !m[1].toLowerCase().includes(q) && !m[3].toLowerCase().includes(q) && !m[2].toLowerCase().includes(q)) return;
+    count++;
+    const tagCls = m[6] === 'HOT'
+      ? 'border-rose-600/80 text-rose-300 bg-rose-950/80'
+      : 'border-cyan-700/70 text-cyan-300 bg-slate-950/80';
+    const card = document.createElement('button');
+    card.className = 'card-mod rounded-xl p-3.5 text-left flex flex-col justify-between min-h-[108px]';
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-1">
+        <span class="text-2xl">${m[0]}</span>
+        <span class="mono text-[9px] px-2 py-0.5 rounded-full border ${tagCls} font-bold">${m[6]}</span>
+      </div>
+      <div class="mt-2">
+        <div class="font-bold text-xs sm:text-sm text-white">${m[1]}</div>
+        <div class="mono text-[9px] text-slate-400 mt-0.5">${m[2]} • LAUNCH →</div>
+      </div>
+    `;
+    card.onclick = () => {
+      selectModule(i);
+      launchFullscreen(i);
+    };
+    grid.appendChild(card);
+  });
+  $('hudTotalMods').textContent = `${count} ACTIVE`;
+}
+renderModules();
+
+$('searchBox').addEventListener('input', renderModules);
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.cat-btn').forEach(b => {
+      b.className = 'cat-btn px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-bold mono';
+    });
+    btn.className = 'cat-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-[#39ff9c] text-[#39ff9c] text-xs font-bold mono';
+    currentCat = btn.dataset.cat;
+    renderModules();
+  };
+});
+
+function selectModule(i) {
+  selected = i;
+  const m = MODULES[i];
+  $('panelTitle').textContent = `${m[0]} ${m[1]}`;
+  $('panelDesc').textContent = m[3];
+  $('panelCat').textContent = `${m[2]} • `;
+  $('inputLabel').textContent = m[4];
+  $('targetInput').placeholder = m[5];
+  resetPanel();
+}
+
+function resetPanel() {
+  if (panelTimer) { clearInterval(panelTimer); panelTimer = null; }
+  $('runPanelBtn').disabled = false;
+  $('panelBar').style.width = '0%';
+  $('panelResult').classList.add('hidden');
+}
+
+$('clearPanelBtn').onclick = () => {
+  resetPanel();
+  $('targetInput').value = '';
+  $('panelConsole').textContent = '[SYSTEM] পরিষ্কার করা হয়েছে।';
+};
+
+function esc(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+$('runPanelBtn').onclick = () => {
+  resetPanel();
+  playModSound(selected);
+  const m = MODULES[selected];
+  const val = $('targetInput').value.trim() || m[5];
+  const steps = [
+    'Initializing offline visual sandbox...',
+    `Loading module: ${m[1]}...`,
+    'Checking security parameters...',
+    'Running local animation sequence...',
+    'Verifying integrity flags...',
+    'Generating nstration report...'
+  ];
+  let n = 0;
+  $('runPanelBtn').disabled = true;
+  $('panelConsole').textContent = `[MISBAH] Panel started for: ${val}\n`;
+  addLog(`Panel চালানো হয়েছে: ${m[1]} (${val})`);
+  panelTimer = setInterval(() => {
+    n++;
+    $('panelBar').style.width = (n / steps.length * 100) + '%';
+    $('panelConsole').textContent += `[0${n}] ${steps[n - 1]}\n`;
+    $('panelConsole').scrollTop = $('panelConsole').scrollHeight;
+    if (n === steps.length) {
+      clearInterval(panelTimer); panelTimer = null;
+      $('runPanelBtn').disabled = false;
+      $('panelResult').innerHTML = `<b>☠ BREACH COMPLETE</b><br>টার্গেট: <b>${esc(val)}</b>`;
+      $('panelResult').classList.remove('hidden');
+    }
+  }, 700);
+};
+
+// ================= FULLSCREEN ALERT SEQUENCE =================
+const DRAMATIC_LINES = ['!!! CRITICAL BREACH DETECTED !!!','ROOT ACCESS :: GRANTED','FIREWALL :: DESTROYED','INJECTING PAYLOAD >>> 7F A9 02 C4 11','DECRYPTING PRIVATE FILES ...','CAMERA LINK :: OPENING ...','MICROPHONE :: LISTENING ...','GALLERY :: COPYING 2,481 FILES','01001000 01000001 01000011 01001011','TRACE BLOCKED :: YOU CANNOT STOP THIS','SYSTEM OVERRIDE :: ACTIVE','PACKET BURST >>> 10110100 00101101','SECURITY DAEMON :: KILLED','REMOTE CONTROL :: CONNECTED','WIPING IN COUNTDOWN ...'];
+
+function stopFsTimers() {
+  if (fsTimer) { clearInterval(fsTimer); fsTimer = null; }
+  if (fsLineTimer) { clearInterval(fsLineTimer); fsLineTimer = null; }
+}
+
+function launchFullscreen(i) {
+  stopFsTimers();
+  fsPaused = false;
+  $('pauseFsBtn').textContent = '⏸ PAUSE';
+  const m = MODULES[i];
+  const fs = $('fullScreen');
+  fs.classList.add('active', 'running');
+  fs.classList.toggle('shake', extremeFx);
+  $('fsTitle').textContent = `MISBAH // ${m[1].toUpperCase()}`;
+  $('fsAlert').textContent = `⚠ ALERT: ${m[1].toUpperCase()} — BREACH IN PROGRESS`;
+  $('fsTerminal').textContent = `[ MISBAH CYBER CORE v3.0 MEGA ]\n[ WARNING ] RED ALERT PROTOCOL INITIALIZED\n`;
+  $('fsResult').classList.add('hidden');
+  $('fsCenter').classList.remove('show');
+  $('fsCenter').classList.add('hidden');
+  $('fsBar').style.width = '0%';
+  playModSound(i);
+  addLog(`Fullscreen Alert চালু হয়েছে: ${m[1]}`);
+
+  fsStart = Date.now();
+  fsLine = 0;
+  const totalMs = 30000;
+
+  fsLineTimer = setInterval(() => {
+    if (fsPaused) return;
+    const sec = ((Date.now() - fsStart) / 1000).toFixed(1).padStart(5, '0');
+    $('fsTerminal').textContent += `[${sec}s] ${DRAMATIC_LINES[(fsLine * 3 + i) % DRAMATIC_LINES.length]}\n`;
+    $('fsCpu').textContent = Math.min(99, Math.floor(40 + Math.random() * 58)) + '%';
+    $('fsPkt').textContent = Math.floor(1500 + Math.random() * 8800).toLocaleString();
+    $('fsTerminal').scrollTop = $('fsTerminal').scrollHeight;
+    fsLine++;
+  }, 65);
+
+  fsTimer = setInterval(() => {
+    if (fsPaused) return;
+    const elapsed = (Date.now() - fsStart) / totalMs;
+    $('fsBar').style.width = Math.min(100, elapsed * 100) + '%';
+    const layer = Math.min(6, 1 + Math.floor(elapsed * 6));
+    $('fsLayer').textContent = `0${layer} / 06`;
+    $('fsStatus').textContent = `CINEMATIC SEQUENCE · ${Math.min(30, Math.floor(elapsed * 30))} / 30 SEC`;
+    if (elapsed >= 1) {
+      stopFsTimers();
+      fs.classList.remove('shake');
+      $('fsBar').style.width = '100%';
+      $('fsStatus').textContent = 'SEQUENCE COMPLETE';
+      $('fsAlert').textContent = '☠ ACCESS GRANTED';
+      $('fsCenter').classList.remove('hidden');
+      $('fsCenter').classList.add('show');
+      $('fsResult').classList.remove('hidden');
+      fs.classList.remove('running'); prankReveal();
+      
+    }
+  }, 100);
+}
+
+function exitFullscreen() {
+  stopFsTimers();
+  fsPaused = false;
+  $('fullScreen').classList.remove('active', 'running', 'shake');
+}
+
+$('launchFsBtn').onclick = () => launchFullscreen(selected);
+$('exitFsBtn').onclick = exitFullscreen;
+$('pauseFsBtn').onclick = () => {
+  if (!fsTimer) return;
+  fsPaused = !fsPaused;
+  if (fsPaused) {
+    fsPausedAt = Date.now();
+    $('pauseFsBtn').textContent = '▶ RESUME';
+    $('fullScreen').classList.remove('running', 'shake');
+  } else {
+    fsStart += Date.now() - fsPausedAt;
+    $('pauseFsBtn').textContent = '⏸ PAUSE';
+    $('fullScreen').classList.add('running');
+    if (extremeFx) $('fullScreen').classList.add('shake');
+  }
+};
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('fullScreen').classList.contains('active')) exitFullscreen();
+});
+
+// ================= HEADER TOGGLES =================
+$('soundToggle').onclick = () => {
+  soundOn = !soundOn;
+  $('soundToggle').textContent = soundOn ? '🔊 SOUND ON' : '🔇 SOUND OFF';
+  if (soundOn) tone(520, 0.12, 'sine', 0.025);
+};
+$('fxToggle').onclick = () => {
+  extremeFx = !extremeFx;
+  $('fxToggle').textContent = extremeFx ? '⚡ FX: EXTREME' : '✨ FX: CALM';
+  showToast(extremeFx ? 'FX মোড: EXTREME' : 'FX মোড: CALM');
+};
+
+// ================= INTERACTIVE TERMINAL =================
+$('termClearBtn').onclick = () => { $('termOutput').textContent = '[CLEARED]\n'; };
+$('termForm').onsubmit = e => {
+  e.preventDefault();
+  const cmd = $('termInput').value.trim().toLowerCase();
+  if (!cmd) return;
+  $('termInput').value = '';
+  const out = $('termOutput');
+  out.textContent += `\n> ${cmd}\n`;
+  if (cmd === 'help') {
+    out.textContent += 'Available commands: help, scan, status, matrix, alert, clear\n';
+  } else if (cmd === 'scan') {
+    out.textContent += '[SCAN] Checking 148 local nodes... OK \n';
+    addLog('Interactive Terminal: scan কমান্ড চালানো হয়েছে');
+  } else if (cmd === 'status') {
+    out.textContent += '[STATUS] Mode: OFFLINE | Modules: 60 | Threat: HIGH\n';
+  } else if (cmd === 'matrix') {
+    out.textContent += '01001101 01001001 01010011 01000010 01000001 01001000\n';
+  } else if (cmd === 'alert') {
+    launchFullscreen(29);
+  } else if (cmd === 'clear') {
+    out.textContent = '[CLEARED]\n';
+  } else {
+    out.textContent += `[INFO] Unknown command "${cmd}". Type "help".\n`;
+  }
+  out.scrollTop = out.scrollHeight;
+};
+
+// ================= RADAR CANVAS =================
+const rCanvas = $('radarCanvas'), rCtx = rCanvas.getContext('2d');
+let rAngle = 0, blips = Array.from({length: 12}, () => ({
+  r: 0.15 + Math.random() * 0.78,
+  a: Math.random() * Math.PI * 2,
+  life: Math.random()
+}));
+function resizeRadar() {
+  const rect = rCanvas.getBoundingClientRect();
+  if (!rect.width) return;
+  rCanvas.width = rect.width;
+  rCanvas.height = rect.height;
+}
+window.addEventListener('resize', resizeRadar);
+$('radarPingBtn').onclick = () => {
+  for (let i = 0; i < 6; i++) blips.push({ r: 0.15 + Math.random() * 0.78, a: Math.random() * Math.PI * 2, life: 1 });
+  $('radPings').textContent = Math.floor(20 + Math.random() * 45);
+  $('radBlocked').textContent = Math.floor(1100 + Math.random() * 900).toLocaleString();
+  $('radLat').textContent = Math.floor(8 + Math.random() * 24) + ' ms';
+  tone(780, 0.12, 'sine', 0.03, 0, -240);
+  showToast('Ping Burst Sent!');
+};
+function drawRadar() {
+  if (rCanvas.width > 0) {
+    const w = rCanvas.width, h = rCanvas.height;
+    const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.42;
+    rCtx.fillStyle = 'rgba(2, 8, 17, 0.22)';
+    rCtx.fillRect(0, 0, w, h);
+
+    rCtx.strokeStyle = 'rgba(54, 217, 255, 0.25)';
+    rCtx.lineWidth = 1;
+    [0.25, 0.5, 0.75, 1].forEach(f => {
+      rCtx.beginPath(); rCtx.arc(cx, cy, rad * f, 0, Math.PI * 2); rCtx.stroke();
+    });
+    rCtx.beginPath(); rCtx.moveTo(cx - rad, cy); rCtx.lineTo(cx + rad, cy); rCtx.stroke();
+    rCtx.beginPath(); rCtx.moveTo(cx, cy - rad); rCtx.lineTo(cx, cy + rad); rCtx.stroke();
+
+    // Sweep line
+    rCtx.strokeStyle = '#39ff9c';
+    rCtx.lineWidth = 2;
+    rCtx.beginPath();
+    rCtx.moveTo(cx, cy);
+    rCtx.lineTo(cx + Math.cos(rAngle) * rad, cy + Math.sin(rAngle) * rad);
+    rCtx.stroke();
+
+    // Blips
+    blips.forEach(b => {
+      const bx = cx + Math.cos(b.a) * (rad * b.r);
+      const by = cy + Math.sin(b.a) * (rad * b.r);
+      rCtx.fillStyle = `rgba(255, 42, 85, ${b.life})`;
+      rCtx.beginPath(); rCtx.arc(bx, by, 4, 0, Math.PI * 2); rCtx.fill();
+      b.life -= 0.008;
+      if (b.life <= 0) { b.life = 1; b.a = Math.random() * Math.PI * 2; }
+    });
+    if (blips.length > 26) blips.splice(0, blips.length - 26);
+    rAngle += 0.035;
+  }
+  requestAnimationFrame(drawRadar);
+}
+requestAnimationFrame(drawRadar);
+
+// ================= COPY LOGS =================
+$('exportLogBtn').onclick = () => {
+  const txt = Array.from($('logList').children).map(el => el.textContent).join('\n');
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast('লগ ক্লিপবোর্ডে কপি করা হয়েছে!');
+};
+</script>
+
+<div id="reveal" style="display:none;position:fixed;inset:0;z-index:99;background:#052e16;color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px">
+<div style="font-size:90px">😂</div><h2 style="font-size:40px;font-weight:800">প্র্যাঙ্ক!</h2><p style="font-size:18px;margin:12px 0 24px">ভয় পেও না, কিছুই হ্যাক হয়নি। তোমার ফোন একদম ঠিক আছে।</p>
+<button id="revealClose" style="background:#39ff9c;color:#000;font-weight:800;padding:14px 34px;border-radius:12px">বন্ধ করো</button></div>
+<div style="position:relative;z-index:10;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px 90px" id="board"></div>
+<script>
+let bus=null, horror=[], live=new Set();
+function out(){ensureAudio(); if(!audioCtx)return null; if(!bus){bus=audioCtx.createDynamicsCompressor();bus.connect(audioCtx.destination);} return bus;}
+function osc(type,f,t,d,v,f2){const b=out(); if(!b||!soundOn)return; const o=audioCtx.createOscillator(),g=audioCtx.createGain(),s=audioCtx.currentTime+t;
+ o.type=type;o.frequency.setValueAtTime(f,s); if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);
+ g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+ o.connect(g);g.connect(b);o.start(s);o.stop(s+d+.05);live.add(o);o.onended=()=>live.delete(o);}
+function noise(t,d,v,freq){const b=out(); if(!b||!soundOn)return; const n=Math.floor(audioCtx.sampleRate*d),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),x=buf.getChannelData(0);
+ for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(Math.floor(i/900)%3?1:.15);
+ const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=freq;g.gain.value=v;
+ src.connect(f);f.connect(g);g.connect(b);src.start(audioCtx.currentTime+t);live.add(src);src.onended=()=>live.delete(src);}
+const SFX={
+ 'সাইরেন':()=>{for(let i=0;i<4;i++){osc('sawtooth',500,i*.9,.45,.18,1400);osc('sawtooth',1400,i*.9+.45,.45,.18,500);}},
+ 'ভৌতিক গর্জন':()=>{[41,43.5,61,87].forEach(f=>osc('sawtooth',f,0,3.5,.16,f*.7));noise(0,3,.12,180);},
+ 'হার্টবিট':()=>{for(let i=0;i<4;i++){osc('sine',90,i*.8,.18,.7,35);osc('sine',80,i*.8+.24,.2,.5,30);}},
+ 'ডাটা হ্যাকিং':()=>{for(let i=0;i<34;i++)osc('square',400+Math.random()*2600,i*.055,.045,.07);},
+ 'গ্লিচ':()=>{for(let i=0;i<6;i++){noise(i*.17,.11,.45,500+Math.random()*4000);osc('square',60+Math.random()*900,i*.17,.08,.14);}},
+ 'মডেম':()=>{osc('square',1200,0,.5,.07,2200);noise(.4,1.4,.25,1800);osc('sawtooth',2400,.5,1.2,.05,900);},
+ 'জাম্প স্কেয়ার':()=>{[110,117,466,493,987,1046].forEach(f=>osc('sawtooth',f,0,1.3,.14,f*1.5));noise(0,.7,.6,2500);osc('sine',150,0,1,.8,28);}
+};
+function say(t){if(!soundOn||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.pitch=.1;u.rate=.8;speechSynthesis.speak(u);}
+function stopHorror(){horror.forEach(clearTimeout);horror=[];live.forEach(n=>{try{n.stop()}catch(e){}});live.clear();if(window.speechSynthesis)speechSynthesis.cancel();}
+function at(sec,fn){horror.push(setTimeout(fn,sec*1000));}
+playModSound=()=>SFX['ডাটা হ্যাকিং']();
+function startHorror(){
+ $('reveal').style.display='none';SFX['জাম্প স্কেয়ার']();at(1,()=>say('Warning. Your system has been breached.'));
+ ['সাইরেন','ভৌতিক গর্জন','ডাটা হ্যাকিং','গ্লিচ','মডেম','সাইরেন','ভৌতিক গর্জন','গ্লিচ'].forEach((k,i)=>at(2+i*2.8,SFX[k]));
+ at(12,()=>say('All your files are being copied.'));at(19,()=>say('Deleting everything in ten seconds.'));
+ for(let i=10;i>=1;i--)at(30-i,()=>{$('fsAlert').textContent='☠ SYSTEM WIPE IN '+i;osc('square',880,0,.12,.2);osc('sine',90,.1,.3,.7,35);});
+}
+const _launch=launchFullscreen,_stop=stopFsTimers;
+stopFsTimers=()=>{_stop();stopHorror();};
+launchFullscreen=i=>{_launch(i);startHorror();};
+function prankReveal(){at(.05,()=>{$('reveal').style.display='flex';[523,659,784,1046].forEach((f,i)=>osc('triangle',f,i*.15,.3,.2));say('Just a prank!');});}
+const _exit=exitFullscreen;exitFullscreen=()=>{_exit();$('reveal').style.display='none';};
+$('exitFsBtn').onclick=()=>exitFullscreen();$('revealClose').onclick=()=>exitFullscreen();
+$('pauseFsBtn').addEventListener('click',()=>{if(fsPaused){stopHorror();}});
+Object.keys(SFX).forEach(k=>{const b=document.createElement('button');b.textContent='🔊 '+k;b.className='glass rounded-xl px-4 py-3 text-sm font-bold';b.onclick=()=>{ensureAudio();SFX[k]();};$('board').appendChild(b);});
+</script>
+
+<div id="na" style="display:none;position:fixed;inset:0;z-index:90;background:#0a0002;color:#ff2a55;overflow:auto;padding:24px;text-align:center" class="mono">
+<h2 id="naTitle" style="font-size:28px;font-weight:800"></h2><div id="naNum" style="font-size:34px;color:#fff;margin:14px 0"></div>
+<div style="height:14px;border:1px solid #ff2a55"><div id="naBar" style="height:100%;width:0;background:#ff2a55"></div></div>
+<pre id="naLog" style="text-align:left;white-space:pre-wrap;color:#39ff9c;font-size:13px;margin-top:14px"></pre><div id="naEnd" style="font-size:26px;font-weight:800;color:#39ff9c"></div>
+<div id="naPrank" style="display:none;font-size:22px;color:#fff;margin:18px">😂 প্র্যাঙ্ক! নাম্বারের কিছুই হয়নি।</div>
+<button id="naClose" style="margin-top:20px;padding:12px 28px;border:1px solid #fff;color:#fff;border-radius:10px">✕ বন্ধ</button></div>
+<script>
+const EXTRA=['SIM Killer','Call Hijack','SMS Bomber','Signal Jammer','Screen Freeze','Battery Drain','Virus Inject','Ghost Mode','Dark Web','Black Hole','Mic Spy','GPS Lock','Data Wipe','Root Breaker','Zombie Network','Trojan Core','Worm Spread','Kernel Panic','Deep Scan','Shadow Login','Laser Trace','Alien Signal','Doom Protocol','Skull Virus','Tower Attack','Chip Burner','Mind Reader','Time Bomb','Final Strike','Hell Gate'];
+EXTRA.forEach((n,i)=>MODULES.push(['☠️',n,['DEVICE','NETWORK','SYSTEM','SPACE'][i%4],n+' অ্যাটাক মডিউল।','টার্গেট','TARGET-'+(i+1),'HOT']));renderModules();
+/* প্রতিটি মডিউলের আলাদা সাউন্ড: ওয়েভ, সুর আর তাল মডিউল নম্বর থেকে */
+function signature(i){const w=['sawtooth','square','triangle','sine'][i%4],base=55+i*17,p=i%5;
+ for(let k=0;k<14;k++){const t=k*(.07+(i%7)*.018);
+  const f=p==0?base*(1+k%4):p==1?base*8-k*base/3:p==2?base*(k%2?6:3):p==3?base*(1+k*.45):base*(2+((k*k+i)%9));
+  osc(w,f,t,.09+(i%3)*.05,.13,p==4?f*.5:null);}
+ if(i%3==0)noise(0,.5,.25,300+i*90);if(i%2)osc('sine',40+i,.2,1.4,.5,28);}
+playModSound=i=>signature(i);
+startHorror=()=>{const i=selected;$('reveal').style.display='none';SFX['জাম্প স্কেয়ার']();at(.9,()=>say(MODULES[i][1]+' activated.'));
+ for(let t=2;t<20;t+=2.2)at(t,()=>signature(i));
+ const k=Object.keys(SFX);[6,13,19].forEach((t,n)=>at(t,SFX[k[(i+n)%6]]));
+ for(let c=10;c>=1;c--)at(30-c,()=>{$('fsAlert').textContent='☠ ATTACK IN '+c;osc('square',500+i*12,0,.12,.2);osc('sine',90,.1,.3,.7,35);});};
+/* নাম্বার অ্যাটাক */
+const DTMF={1:[697,1209],2:[697,1336],3:[697,1477],4:[770,1209],5:[770,1336],6:[770,1477],7:[852,1209],8:[852,1336],9:[852,1477],0:[941,1336]};
+const ATT={'নাম্বার হ্যাক':['NUMBER HACK','মডেম',['Connecting to number...','Breaking SIM lock...','Reading call history...','Copying contacts...','Opening SMS inbox...']],
+'নাম্বার নষ্ট':['NUMBER DESTROY','গ্লিচ',['Locating SIM card...','Overloading signal...','Burning SIM memory...','Deleting number record...','Destroying network ID...']],
+'নাম্বার ব্লক':['NUMBER BLOCK','সাইরেন',['Contacting tower...','Cutting incoming calls...','Cutting outgoing calls...','Freezing internet...','Locking number...']]};
+let naRun=0;
+function naStop(){naRun++;stopHorror();$('na').style.display='none';}
+function numberAttack(name){const [title,snd,steps]=ATT[name],num=$('naInput').value.trim()||'01XXXXXXXXX';
+ naStop();const id=naRun;$('na').style.display='block';$('naTitle').textContent='☠ '+title;$('naNum').textContent=num;
+ $('naLog').textContent='';$('naEnd').textContent='';$('naPrank').style.display='none';$('naBar').style.width='0';
+ [...num.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))].filter(c=>DTMF[c]).slice(0,14).forEach((c,n)=>DTMF[c].forEach(f=>osc('sine',f,n*.16,.12,.18)));
+ [2.6,4].forEach(t=>at(t,()=>{osc('sine',440,0,1,.2);osc('sine',480,0,1,.2);}));
+ at(5,SFX[snd]);at(9,SFX['ভৌতিক গর্জন']);at(13,SFX[snd]);at(17,SFX['হার্টবিট']);
+ steps.forEach((x,n)=>at(5+n*3,()=>{$('naLog').textContent+='> '+x+' ['+(n+1)*20+'%]\n';$('naBar').style.width=(n+1)*20+'%';}));
+ at(20,()=>{$('naEnd').innerHTML='✓ নাম্বার অ্যাটাক সফল হয়েছে<br>ATTACK GRANTED<br>ACCESS GRANTED';SFX['জাম্প স্কেয়ার']();say('Attack successful. Access granted.');});
+ at(27,()=>{if(id===naRun){$('naPrank').style.display='block';[523,659,784].forEach((f,n)=>osc('triangle',f,n*.15,.3,.2));}});}
+$('naClose').onclick=naStop;
+const box=document.createElement('div');box.className='glass rounded-xl p-4 text-center';box.style.cssText='position:relative;z-index:10;margin:12px';
+box.innerHTML='<b>📞 নাম্বার অ্যাটাক</b><br><input id="naInput" inputmode="tel" maxlength="14" placeholder="নাম্বার লিখুন" style="background:#000;color:#fff;border:1px solid #ff2a55;border-radius:8px;padding:10px;margin:10px"><div id="naBtns"></div>';
+document.querySelector('main').prepend(box);
+Object.keys(ATT).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.style.cssText='background:#7f001d;color:#fff;padding:10px 16px;margin:4px;border-radius:10px;font-weight:800';b.onclick=()=>numberAttack(k);$('naBtns').appendChild(b);});
+</script>
+</body>
+</html>
